@@ -1,0 +1,14 @@
+[package]
+name = "rust-cpp-ffi"
+version = "0.1.0"
+edition = "2024"
+description = "Practical bidirectional raw extern \"C\" FFI example between Rust and C++."
+
+[lib]
+name = "rust_cpp_ffi"
+# rlib supports the Rust binary and integration tests; staticlib lets C++ link Rust directly.
+crate-type = ["rlib", "staticlib"]
+
+[[bin]]
+name = "rust-host"
+path = "src/main.rs"
