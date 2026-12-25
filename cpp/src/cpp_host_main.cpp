@@ -1,12 +1,17 @@
+#include <array>
 #include <cstdint>
 #include <iostream>
+#include <vector>
 
 #include "cpp_ffi.h"
+#include "ffi_helpers.hpp"
 #include "ffi_status.h"
 #include "point2d.h"
 #include "rust_accumulator.h"
 #include "rust_accumulator_ptr.hpp"
+#include "rust_array_ffi.h"
 #include "rust_ffi.h"
+#include "rust_point2d_array_guard.hpp"
 #include "rust_string_ptr.hpp"
 
 namespace {
@@ -63,6 +68,51 @@ int main() {
     }
     std::cout << "5. cpp_orchestrate_rust_pipeline(8, 9, 10) = " << pipeline_result
               << " (rust_event_count=" << rust_event_count() << ")\n";
+
+    // 6. Mutable primitive array mutated in-place by Rust (zero-copy).
+    std::vector<double> numbers{1.5, 2.0, 4.0};
+    if (!check_status(
+            "rust_scale_f64_in_place",
+            rust_scale_f64_in_place(numbers.data(), numbers.size(), 2.0)
+        )
+    ) {
+        return 1;
+    }
+    std::cout << "6. rust_scale_f64_in_place({1.5, 2.0, 4.0}, 2.0) = {"
+              << numbers[0] << ", " << numbers[1] << ", " << numbers[2] << "}\n";
+
+    // 7. Zero-copy UTF-8 string slice array passed from C++ to Rust.
+    const std::array<StrSlice, 4> tags{
+        ffi::make_str_slice("ffi_add"),
+        ffi::make_str_slice("core_init"),
+        ffi::make_str_slice("ffi_join"),
+        ffi::make_str_slice("ffi_free"),
+    };
+    size_t match_count = 0;
+    status = rust_count_matching_prefix(
+        tags.data(), tags.size(), ffi::make_str_slice("ffi_"), &match_count);
+    if (!check_status("rust_count_matching_prefix", status)) {
+        return 1;
+    }
+    std::cout << "7. rust_count_matching_prefix(4 tags, \"ffi_\") = " << match_count << "\n";
+
+    // 8. Struct array passed by pointer+len, returning a Rust-owned Point2DArray freed via RAII.
+    const std::array<Point2D, 2> points{Point2D{1.0, 2.0}, Point2D{3.0, 4.0}};
+    ffi::RustPoint2DArrayGuard transformed_points(
+        rust_transform_points(points.data(), points.size(), &status)
+    );
+    if (!check_status("rust_transform_points", status)) {
+        return 1;
+    }
+    std::cout << "8. rust_transform_points(2 points) = [";
+    for (size_t idx = 0; idx < transformed_points.size(); ++idx) {
+        if (idx > 0) {
+            std::cout << ", ";
+        }
+        const Point2D& pt = transformed_points.data()[idx];
+        std::cout << "{" << pt.x << ", " << pt.y << "}";
+    }
+    std::cout << "]\n";
 
     return 0;
 }

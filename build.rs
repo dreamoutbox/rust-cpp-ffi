@@ -4,6 +4,7 @@ use std::process::Command;
 
 const CPP_SOURCES: &[&str] = &[
     "cpp/src/counter.cpp",
+    "cpp/src/cpp_array_ffi.cpp",
     "cpp/src/cpp_counter_ffi.cpp",
     "cpp/src/cpp_ffi.cpp",
 ];
@@ -11,14 +12,19 @@ const CPP_SOURCES: &[&str] = &[
 const WATCHED_HEADERS: &[&str] = &[
     "cpp/include/ffi_status.h",
     "cpp/include/point2d.h",
+    "cpp/include/point2d_array.h",
+    "cpp/include/str_slice.h",
+    "cpp/include/cpp_array_ffi.h",
     "cpp/include/cpp_counter.h",
     "cpp/include/rust_accumulator.h",
+    "cpp/include/rust_array_ffi.h",
     "cpp/include/cpp_ffi.h",
     "cpp/include/rust_ffi.h",
     "cpp/src/counter.hpp",
     "cpp/src/ffi_helpers.hpp",
     "cpp/src/rust_string_ptr.hpp",
     "cpp/src/rust_accumulator_ptr.hpp",
+    "cpp/src/rust_point2d_array_guard.hpp",
 ];
 
 /// Compiles a single C++ source file into an object file inside `out_dir`.

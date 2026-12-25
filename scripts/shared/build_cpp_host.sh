@@ -20,6 +20,7 @@ build_cpp_host() {
             -Icpp/include -Icpp/src \
             cpp/src/cpp_host_main.cpp \
             cpp/src/counter.cpp \
+            cpp/src/cpp_array_ffi.cpp \
             cpp/src/cpp_counter_ffi.cpp \
             cpp/src/cpp_ffi.cpp \
             "${rust_lib}" \
@@ -30,6 +31,7 @@ build_cpp_host() {
             -Icpp/include -Icpp/src \
             cpp/src/cpp_host_main.cpp \
             cpp/src/counter.cpp \
+            cpp/src/cpp_array_ffi.cpp \
             cpp/src/cpp_counter_ffi.cpp \
             cpp/src/cpp_ffi.cpp \
             -Wl,--start-group "${rust_lib}" -Wl,--end-group \

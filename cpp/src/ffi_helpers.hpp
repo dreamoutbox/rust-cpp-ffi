@@ -3,8 +3,10 @@
 
 #include <cstring>
 #include <string>
+#include <string_view>
 
 #include "ffi_status.h"
+#include "str_slice.h"
 
 namespace ffi {
 
@@ -27,6 +29,36 @@ inline char* duplicate_string(const std::string& source) {
     char* buffer = new char[source.size() + 1];
     std::memcpy(buffer, source.c_str(), source.size() + 1);
     return buffer;
+}
+
+// Wraps a `std::string_view` as a zero-copy `StrSlice` for passing into Rust.
+// - text: Borrowed UTF-8 view that must outlive the FFI call.
+// Example: StrSlice view = make_str_slice("rust");
+inline StrSlice make_str_slice(std::string_view text) noexcept {
+    return StrSlice{
+        reinterpret_cast<const uint8_t*>(text.data()),
+        text.size(),
+    };
+}
+
+// Converts a C ABI `StrSlice` into a `std::string_view`, validating non-null when non-empty.
+// - slice: Incoming UTF-8 byte slice.
+// - out_view: Output view populated on success.
+// Returns FFI_STATUS_OK or FFI_STATUS_NULL_POINTER when `len > 0 && ptr == nullptr`.
+// Example: FfiStatus s = borrow_str_slice(slice, &view);
+inline FfiStatus borrow_str_slice(StrSlice slice, std::string_view* out_view) noexcept {
+    if (out_view == nullptr) {
+        return FFI_STATUS_NULL_POINTER;
+    }
+    if (slice.len == 0) {
+        *out_view = std::string_view{};
+        return FFI_STATUS_OK;
+    }
+    if (slice.ptr == nullptr) {
+        return FFI_STATUS_NULL_POINTER;
+    }
+    *out_view = std::string_view(reinterpret_cast<const char*>(slice.ptr), slice.len);
+    return FFI_STATUS_OK;
 }
 
 } // namespace ffi

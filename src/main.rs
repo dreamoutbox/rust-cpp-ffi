@@ -1,6 +1,7 @@
 use rust_cpp_ffi::{
     CppCounter, FfiStatus, Point2D, add_in_cpp, compute_distance_with_callback,
-    format_greeting_via_cpp, orchestrate_rust_pipeline_via_cpp, rust_event_count,
+    format_greeting_via_cpp, join_strings_in_cpp, orchestrate_rust_pipeline_via_cpp,
+    rust_event_count, sum_f64_in_cpp, translate_points_in_cpp,
 };
 
 fn run_demo() -> Result<(), FfiStatus> {
@@ -38,6 +39,21 @@ fn run_demo() -> Result<(), FfiStatus> {
         "5. orchestrate_rust_pipeline_via_cpp(6, 7, 10) = {pipeline_result} (rust_event_count={})",
         rust_event_count()
     );
+
+    // 6. Borrowed primitive number array: Rust slice -> C++ sum.
+    let values = [1.5, 2.5, 6.0];
+    let sum_f64 = sum_f64_in_cpp(&values)?;
+    println!("6. sum_f64_in_cpp({values:?}) = {sum_f64:.2}");
+
+    // 7. Borrowed string slice array (zero-copy StrSlice): Rust -> C++ join.
+    let words = ["rust", "calls", "cpp", "arrays"];
+    let joined = join_strings_in_cpp(&words, " -> ")?;
+    println!("7. join_strings_in_cpp({words:?}) = \"{joined}\"");
+
+    // 8. Borrowed #[repr(C)] struct array -> C++ returns owned Point2DArray -> Rust Vec.
+    let points = [Point2D::new(1.0, 2.0), Point2D::new(3.0, 4.0)];
+    let translated = translate_points_in_cpp(&points, Point2D::new(10.0, -5.0))?;
+    println!("8. translate_points_in_cpp({points:?}, (10, -5)) = {translated:?}");
 
     Ok(())
 }
